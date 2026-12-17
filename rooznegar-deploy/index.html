@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>روزنگار | پلنر فارسی با تقویم شمسی</title>
+  <meta name="description" content="پلنر شخصی و حرفه‌ای فارسی با تقویم دقیق هجری شمسی، ردیاب عادت، تایمر تمرکز پومودورو و همگام‌سازی" />
+  <meta name="theme-color" content="#4d8b55" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icon-180.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <noscript>
+    <div class="noscript-banner">
+      برای استفاده از پلنر روزنگار، لطفاً جاوااسکریپت مرورگر خود را فعال کنید.
+    </div>
+  </noscript>
+
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar" aria-label="نوار کناری">
+      <div class="brand-row">
+        <div class="brand">
+          <img src="icon-180.png" alt="" class="brand-logo" width="36" height="36" />
+          <div>
+            <h1 class="brand-title">روزنگار</h1>
+            <span class="brand-sub">پلنر تقویم ایرانی</span>
+          </div>
+        </div>
+        <button type="button" class="icon-btn mobile-close-btn" id="closeSidebarBtn" title="بستن منو" aria-label="بستن منو">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Mini Jalali Calendar -->
+      <section class="sidebar-card" aria-label="تقویم کوچک شمسی">
+        <div class="mini-cal-header">
+          <h2 class="mini-cal-title" id="miniCalTitle"></h2>
+          <div class="mini-cal-nav">
+            <button type="button" id="miniPrevMonth" title="ماه قبل" aria-label="ماه قبل">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+            <button type="button" id="miniNextMonth" title="ماه بعد" aria-label="ماه بعد">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="mini-cal-weekdays" aria-hidden="true">
+          <span>ش</span><span>ی</span><span>د</span><span>س</span><span>چ</span><span>پ</span><span class="friday">ج</span>
+        </div>
+        <div class="mini-cal-days" id="miniCalDays"></div>
+      </section>
+
+      <!-- Daily Progress Ring -->
+      <section class="sidebar-card progress-card" aria-label="پیشرفت روز">
+        <div class="progress-ring-wrap" id="progressRingWrap" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="درصد پیشرفت کارهای روز">
+          <svg class="progress-ring" width="54" height="54" aria-hidden="true">
+            <circle class="progress-ring-bg" cx="27" cy="27" r="22"></circle>
+            <circle class="progress-ring-fill" id="progressRingFill" cx="27" cy="27" r="22" stroke-dasharray="138.23" stroke-dashoffset="138.23"></circle>
+          </svg>
+          <div class="progress-pct" id="progressPct">۰٪</div>
+        </div>
+        <div class="progress-info">
+          <h2 class="sidebar-heading">پیشرفت روز</h2>
+          <p id="progressDesc">۰ از ۰ کار انجام شده</p>
+        </div>
+      </section>
+
+      <!-- Pomodoro Focus Timer -->
+      <section class="sidebar-card pomodoro-card" aria-label="تایمر تمرکز">
+        <div class="pomodoro-top">
+          <h2 class="sidebar-heading icon-heading">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M5 3 2 6M22 6l-3-3M12 5V2"/></svg>
+            <span>تایمر تمرکز</span>
+          </h2>
+          <div class="pomodoro-modes">
+            <button type="button" class="pomo-mode-btn active" data-pomo="25" title="تمرکز ۲۵ دقیقه">۲۵د</button>
+            <button type="button" class="pomo-mode-btn" data-pomo="5" title="استراحت کوتاه ۵ دقیقه">۵د</button>
+            <button type="button" class="pomo-mode-btn" data-pomo="15" title="استراحت طولانی ۱۵ دقیقه">۱۵د</button>
+          </div>
+        </div>
+        <select class="pomodoro-link-select" id="pomoTaskSelect" aria-label="اتصال تایمر به یک کار">
+          <option value="">تمرکز آزاد (بدون اتصال به کار)</option>
+        </select>
+        <div class="pomodoro-custom-row">
+          <label for="pomoCustomInput">زمان دلخواه (دقیقه):</label>
+          <div class="pomodoro-custom-controls">
+            <input type="number" id="pomoCustomInput" min="1" max="180" value="25" aria-label="مدت زمان دلخواه به دقیقه" />
+            <button type="button" class="pomo-apply-btn" id="pomoApplyBtn">تنظیم</button>
+          </div>
+        </div>
+        <div class="pomodoro-display">
+          <span class="pomodoro-time" id="pomoTimeDisplay">۲۵:۰۰</span>
+          <div class="pomodoro-controls">
+            <button type="button" class="icon-btn" id="pomoToggleBtn" title="شروع / توقف" aria-label="شروع یا توقف تایمر"></button>
+            <button type="button" class="icon-btn" id="pomoResetBtn" title="شروع مجدد" aria-label="بازنشانی تایمر">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Habit Tracker -->
+      <section class="sidebar-card" aria-label="ردیاب عادت‌ها">
+        <div class="section-head">
+          <h2 class="sidebar-heading">ردیاب عادت‌ها</h2>
+          <button type="button" class="small-add-btn" id="addHabitBtn">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            <span>عادت جدید</span>
+          </button>
+        </div>
+        <div class="habit-list" id="habitList"></div>
+      </section>
+
+      <!-- Status & Backup Reminder -->
+      <div class="sidebar-footer">
+        <div class="save-badge" id="saveStatus" aria-live="polite">
+          <span class="save-dot" aria-hidden="true"></span>
+          <span>ذخیره خودکار فعال است</span>
+        </div>
+        <div class="backup-reminder is-hidden" id="backupReminder">
+          <span>بیش از ۷ روز از آخرین پشتیبان گذشته است</span>
+          <button type="button" class="small-add-btn" id="quickBackupBtn">پشتیبان</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-area">
+      <header class="topbar">
+        <div class="date-hero">
+          <button type="button" class="icon-btn mobile-sidebar-btn" id="mobileSidebarBtn" title="منو" aria-label="باز کردن منو">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+          </button>
+          <button type="button" class="icon-btn" id="sidebarToggleBtn" title="باز و بسته کردن نوار کناری" aria-label="باز و بسته کردن نوار کناری">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M15 3v18"/></svg>
+          </button>
+          <div class="date-nav-group">
+            <button type="button" class="icon-btn" id="prevPeriodBtn" title="روز قبل" aria-label="روز قبل">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+            <button type="button" class="today-btn" id="todayBtn" title="امروز">امروز</button>
+            <button type="button" class="icon-btn" id="nextPeriodBtn" title="روز بعد" aria-label="روز بعد">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="date-titles">
+            <div class="date-title-row">
+              <h2 id="selectedDateTitle"></h2>
+              <span class="today-pill" id="todayPill">امروز</span>
+              <span class="holiday-badge is-hidden" id="holidayBadge"></span>
+            </div>
+            <span class="gregorian-sub" id="selectedDateSub"></span>
+          </div>
+        </div>
+
+        <div class="topbar-controls">
+          <div class="search-wrap" id="searchWrap">
+            <button type="button" class="icon-btn" id="searchToggleBtn" title="جستجو" aria-label="باز کردن جستجو" aria-expanded="false">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            </button>
+            <input type="search" class="search-input-inline" id="searchInput" placeholder="جستجوی کارها..." autocomplete="off" aria-label="جستجوی کارها" />
+          </div>
+
+          <div class="filter-popover-wrap filter-bar">
+            <button type="button" class="filter-btn" id="filterToggleBtn" aria-expanded="false" aria-controls="filterPopover">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+              <span>فیلتر</span>
+            </button>
+            <div class="filter-popover" id="filterPopover" role="dialog" aria-label="فیلتر کارها">
+              <div class="form-group">
+                <label for="categoryFilterSelect">دسته‌بندی</label>
+                <select class="form-control" id="categoryFilterSelect"></select>
+              </div>
+              <div class="form-group">
+                <label for="statusFilterSelect">وضعیت انجام</label>
+                <select class="form-control" id="statusFilterSelect">
+                  <option value="all">همه وضعیت‌ها</option>
+                  <option value="pending">باقی‌مانده</option>
+                  <option value="done">انجام‌شده</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="priorityFilterSelect">اولویت</label>
+                <select class="form-control" id="priorityFilterSelect">
+                  <option value="all">همه اولویت‌ها</option>
+                  <option value="high">فوری و مهم</option>
+                  <option value="medium">عادی</option>
+                  <option value="low">کم‌اهمیت</option>
+                </select>
+              </div>
+              <button type="button" class="btn-outline" id="resetFiltersBtn">پاک کردن فیلترها</button>
+            </div>
+          </div>
+
+          <div class="view-tabs" role="tablist" aria-label="نمای تقویم">
+            <button type="button" class="view-tab active" data-view="daily" role="tab" aria-selected="true" aria-controls="viewContainer">روزانه</button>
+            <button type="button" class="view-tab" data-view="weekly" role="tab" aria-selected="false" aria-controls="viewContainer">هفتگی</button>
+            <button type="button" class="view-tab" data-view="monthly" role="tab" aria-selected="false" aria-controls="viewContainer">ماهانه</button>
+          </div>
+
+          <button type="button" class="icon-btn" id="minimalModeBtn" title="حالت مینیمال" aria-label="تغییر حالت مینیمال" aria-pressed="false">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 9h6M9 13h6M9 17h4"/></svg>
+          </button>
+
+          <button type="button" class="icon-btn" id="openSettingsBtn" title="تنظیمات" aria-label="باز کردن تنظیمات">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Quick Add Bar -->
+      <form class="quick-add-card" id="quickAddForm">
+        <div class="quick-add-main">
+          <input
+            type="text"
+            class="quick-add-input"
+            id="quickTaskTitle"
+            placeholder="کار جدیدی برای این روز بنویسید..."
+            aria-label="عنوان کار جدید"
+            required
+          />
+          <button type="button" class="btn-outline" id="toggleQuickOptionsBtn" aria-expanded="false" aria-controls="quickAddMeta">
+            <span>جزئیات</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <button type="submit" class="btn-primary">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            <span>افزودن کار</span>
+          </button>
+        </div>
+        <div class="quick-add-meta collapsed" id="quickAddMeta">
+          <label class="time-field-group">
+            <span>از</span>
+            <input type="time" class="meta-time" id="quickTaskTime" aria-label="ساعت شروع" />
+          </label>
+          <label class="time-field-group">
+            <span>تا</span>
+            <input type="time" class="meta-time" id="quickTaskEndTime" aria-label="ساعت پایان" />
+          </label>
+          <select class="meta-select" id="quickTaskCategory" aria-label="دسته‌بندی"></select>
+          <select class="meta-select" id="quickTaskPriority" aria-label="اولویت">
+            <option value="medium">اولویت عادی</option>
+            <option value="high">فوری و مهم</option>
+            <option value="low">کم‌اهمیت</option>
+          </select>
+          <select class="meta-select" id="quickTaskRepeat" aria-label="تکرار">
+            <option value="none">بدون تکرار</option>
+            <option value="daily">هر روز</option>
+            <option value="weekly">هر هفته</option>
+            <option value="monthly">هر ماه</option>
+          </select>
+          <select class="meta-select" id="quickTaskReminder" aria-label="یادآور">
+            <option value="none">بدون یادآور</option>
+            <option value="0">سر ساعت</option>
+            <option value="10">۱۰ دقیقه قبل</option>
+            <option value="30">۳۰ دقیقه قبل</option>
+          </select>
+        </div>
+      </form>
+
+      <!-- Dynamic View Container -->
+      <section id="viewContainer" role="tabpanel"></section>
+    </main>
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="mobile-bottom-nav" aria-label="ناوبری موبایل">
+    <button type="button" class="mobile-nav-btn active" data-mobile-view="daily">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      <span>روزانه</span>
+    </button>
+    <button type="button" class="mobile-nav-btn" data-mobile-view="weekly">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 10h18M9 4v18"/></svg>
+      <span>هفتگی</span>
+    </button>
+    <button type="button" class="mobile-nav-btn" data-mobile-view="monthly">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+      <span>ماهانه</span>
+    </button>
+    <button type="button" class="mobile-nav-btn" id="mobileNavMenuBtn">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+      <span>تقویم و تمرکز</span>
+    </button>
+    <button type="button" class="mobile-nav-btn" id="mobileNavSettingsBtn">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+      <span>تنظیمات</span>
+    </button>
+  </nav>
+
+  <!-- Edit Task Modal -->
+  <div class="modal-backdrop" id="editModalBackdrop">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+      <div class="modal-header">
+        <h3 id="editModalTitle">ویرایش کار</h3>
+        <button type="button" class="icon-btn" id="closeEditModal" aria-label="بستن پنجره ویرایش">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="editTaskForm" class="modal-form">
+        <input type="hidden" id="editTaskId" />
+        <div class="form-group">
+          <label for="editTaskTitle">عنوان کار</label>
+          <input type="text" class="form-control" id="editTaskTitle" required />
+        </div>
+        <div class="form-group">
+          <label>تاریخ شمسی</label>
+          <div class="form-row-3">
+            <select class="form-control" id="editTaskDay" aria-label="روز"></select>
+            <select class="form-control" id="editTaskMonth" aria-label="ماه"></select>
+            <select class="form-control" id="editTaskYear" aria-label="سال"></select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="editTaskTime">از ساعت</label>
+            <input type="time" class="form-control" id="editTaskTime" />
+          </div>
+          <div class="form-group">
+            <label for="editTaskEndTime">تا ساعت</label>
+            <input type="time" class="form-control" id="editTaskEndTime" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="editTaskCategory">دسته‌بندی</label>
+            <select class="form-control" id="editTaskCategory"></select>
+          </div>
+          <div class="form-group">
+            <label for="editTaskPriority">اولویت</label>
+            <select class="form-control" id="editTaskPriority">
+              <option value="high">فوری و مهم</option>
+              <option value="medium">عادی</option>
+              <option value="low">کم‌اهمیت</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="editTaskRepeat">تکرار</label>
+            <select class="form-control" id="editTaskRepeat">
+              <option value="none">بدون تکرار</option>
+              <option value="daily">هر روز</option>
+              <option value="weekly">هر هفته</option>
+              <option value="monthly">هر ماه</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="editTaskReminder">یادآور</label>
+            <select class="form-control" id="editTaskReminder">
+              <option value="none">بدون یادآور</option>
+              <option value="0">سر ساعت</option>
+              <option value="10">۱۰ دقیقه قبل</option>
+              <option value="30">۳۰ دقیقه قبل</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="editSubtaskInput">زیرکارها</label>
+          <div class="subtask-add-row">
+            <input type="text" class="form-control" id="editSubtaskInput" placeholder="افزودن زیرکار..." />
+            <button type="button" class="btn-outline" id="addSubtaskBtn">افزودن</button>
+          </div>
+          <div class="edit-subtask-list" id="editSubtaskList"></div>
+        </div>
+        <div class="form-group">
+          <label for="editTaskNote">توضیحات</label>
+          <textarea class="form-control" id="editTaskNote" rows="2" placeholder="جزئیات بیشتر..."></textarea>
+        </div>
+        <div class="modal-actions modal-actions-between">
+          <button type="button" class="btn-danger-outline" id="deleteTaskModalBtn">حذف کار</button>
+          <div class="modal-actions-group">
+            <button type="button" class="btn-outline" id="cancelEditModal">انصراف</button>
+            <button type="submit" class="btn-primary">ذخیره تغییرات</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Habit Modal -->
+  <div class="modal-backdrop" id="habitModalBackdrop">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="habitModalTitle">
+      <div class="modal-header">
+        <h3 id="habitModalTitle">افزودن عادت روزانه</h3>
+        <button type="button" class="icon-btn" id="closeHabitModal" aria-label="بستن پنجره عادت">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="addHabitForm" class="modal-form">
+        <div class="form-group">
+          <label for="habitNameInput">نام عادت</label>
+          <input type="text" class="form-control" id="habitNameInput" placeholder="مثلاً: ۲۰ دقیقه مطالعه یا ۸ لیوان آب" required />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-outline" id="cancelHabitModal">انصراف</button>
+          <button type="submit" class="btn-primary">افزودن</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Unified Settings Modal -->
+  <div class="modal-backdrop" id="settingsModalBackdrop">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+      <div class="modal-header">
+        <h3 id="settingsModalTitle">تنظیمات روزنگار</h3>
+        <button type="button" class="icon-btn" id="closeSettingsModal" aria-label="بستن تنظیمات">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="settings-section">
+        <h4>ظاهر و اعلان</h4>
+        <div class="settings-row">
+          <span>تم برنامه (روشن / تاریک)</span>
+          <button type="button" class="btn-outline" id="themeToggleBtn">تغییر تم</button>
+        </div>
+        <div class="settings-row">
+          <span>اعلان‌های مرورگر</span>
+          <button type="button" class="btn-outline" id="notifToggleBtn">فعال‌سازی اعلان</button>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <h4>صدای اعلان و پومودورو</h4>
+        <div class="form-group">
+          <label for="soundPresetSelect">انتخاب صدا</label>
+          <select class="form-control" id="soundPresetSelect">
+            <option value="chime">زنگ ملایم (پیشنهادی)</option>
+            <option value="bell">زنگ کریستالی</option>
+            <option value="digital">بوق دیجیتال کوتاه</option>
+            <option value="zen">صدای آرام‌بخش (ذن)</option>
+            <option value="custom">فایل صدای دلخواه (IndexedDB)</option>
+            <option value="silent">بی‌صدا</option>
+          </select>
+        </div>
+        <div class="form-group is-hidden" id="customSoundGroup">
+          <label for="customSoundFile">آپلود فایل صوتی دلخواه</label>
+          <input type="file" class="form-control" id="customSoundFile" accept="audio/*" />
+          <small id="customSoundName"></small>
+        </div>
+        <div class="settings-row">
+          <button type="button" class="btn-outline" id="testSoundBtn">تست صدا</button>
+          <button type="button" class="btn-primary" id="saveSoundBtn">ذخیره صدا</button>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <h4>همگام‌سازی لپ‌تاپ و گوشی</h4>
+        <div id="serverSyncBox" class="sync-info-box">در حال بررسی...</div>
+        <div class="form-group">
+          <label for="syncCodeArea">کد همگام‌سازی دستی</label>
+          <textarea class="form-control" id="syncCodeArea" rows="2" placeholder="کد را کپی یا جایگذاری کنید..."></textarea>
+        </div>
+        <div class="sync-mode-group" role="radiogroup" aria-label="روش اعمال کد همگام‌سازی">
+          <label class="sync-radio">
+            <input type="radio" name="syncMode" value="merge" checked />
+            <span>ادغام امن با داده‌های فعلی (Merge)</span>
+          </label>
+          <label class="sync-radio">
+            <input type="radio" name="syncMode" value="overwrite" />
+            <span>جایگزینی کامل (پشتیبان خودکار قبل از جایگزینی)</span>
+          </label>
+        </div>
+        <div class="settings-row">
+          <button type="button" class="btn-outline" id="copySyncCodeBtn">کپی کد</button>
+          <button type="button" class="btn-primary" id="applySyncCodeBtn">اعمال کد</button>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <h4>همگام‌سازی ابری رمزنگاری‌شده (برای هاست HTTPS / آیفون)</h4>
+        <div class="form-group">
+          <label for="cloudBinId">شناسه Bin در JSONBin.io</label>
+          <input type="text" class="form-control" id="cloudBinId" placeholder="مثلاً: 675f..." autocomplete="off" />
+        </div>
+        <div class="form-group">
+          <label for="cloudApiKey">کلید دسترسی (X-Master-Key)</label>
+          <input type="password" class="form-control" id="cloudApiKey" placeholder="$2a$10$..." autocomplete="off" />
+        </div>
+        <div class="form-group">
+          <label for="cloudPassphrase">رمز رمزنگاری شخصی (AES-256 — اختیاری ولی توصیه‌شده)</label>
+          <input type="password" class="form-control" id="cloudPassphrase" placeholder="رمز دلخواه برای قفل کردن داده‌ها..." autocomplete="off" />
+        </div>
+        <div class="settings-row">
+          <button type="button" class="btn-outline" id="syncNowBtn">همگام‌سازی الان</button>
+          <button type="button" class="btn-primary" id="saveCloudSyncBtn">ذخیره تنظیمات ابری</button>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <h4>پشتیبان‌گیری فایل (JSON)</h4>
+        <div class="settings-row">
+          <button type="button" class="btn-outline" id="exportBtn">دانلود پشتیبان</button>
+          <button type="button" class="btn-outline" id="importBtn">بازیابی از فایل</button>
+          <input type="file" id="importFileInput" accept=".json" hidden />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast / Undo Container -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script src="jalali.js" defer></script>
+  <script src="app.js" defer></script>
+</body>
+</html>
