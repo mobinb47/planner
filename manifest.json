@@ -1,0 +1,25 @@
+{
+  "name": "روزنگار | پلنر فارسی با تقویم شمسی",
+  "short_name": "روزنگار",
+  "description": "پلنر هوشمند فارسی با تقویم ایرانی، ردیاب عادت، تایمر تمرکز و همگام‌سازی",
+  "start_url": "./",
+  "display": "standalone",
+  "dir": "rtl",
+  "lang": "fa",
+  "background_color": "#f3f7ef",
+  "theme_color": "#4d8b55",
+  "icons": [
+    {
+      "src": "icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
